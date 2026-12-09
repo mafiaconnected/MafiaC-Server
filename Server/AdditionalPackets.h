@@ -4,7 +4,7 @@
 
 #include "ServerVersion.h"
 
-#define NETGAME_CURRENT_VERSION 8
+#define NETGAME_CURRENT_VERSION 7
 
 #include <Multiplayer/Packets.h>
 
@@ -89,6 +89,10 @@ enum eMafiaPacket : unsigned int
 	MAFIAPACKET_HUMAN_USEVEHICLE,
 
 	MAFIAPACKET_VEHICLE_SETHEALTH,
+
+	// Sent by a ped's syncer when the game puts the ped into its falling state. Given a fixed id instead of the next
+	// in sequence because the client and server enums don't list the same packets on every branch.
+	MAFIAPACKET_HUMAN_FALL = MAFIAPACKET_NONE + 0x100,
 };
 
 struct tEntityCreatePacket

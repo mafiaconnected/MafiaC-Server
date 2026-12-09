@@ -411,6 +411,22 @@ void CMafiaServer::ProcessPacket(Peer_t Peer, unsigned int PacketID, Galactic3D:
 		}
 		break;
 
+		case MAFIAPACKET_HUMAN_FALL:
+		{
+			int32_t nPedId;
+			Reader.ReadInt32(&nPedId, 1);
+
+			CServerHuman* pPed = (CServerHuman*)m_pManager->FromId(nPedId, ELEMENT_PED);
+			if (pPed == nullptr || pClient != pPed->GetSyncer())
+				break;
+
+			// The ped is already in the air on its syncer, so there's nothing left for a script to prevent
+			CArguments Args(1);
+			Args.AddObject(pPed);
+			static_cast<CMafiaServerManager*>(m_pManager)->m_pOnPedFallEventType->Trigger(Args);
+		}
+		break;
+
 		case MAFIAPACKET_HUMAN_ENTERINGVEHICLE:
 		{
 			int32_t nPedId;
