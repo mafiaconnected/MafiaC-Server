@@ -1634,7 +1634,7 @@ bool CBaseServer::StartServer()
 
 	if (m_bRCon)
 	{
-		if (m_RCon.StartServer(m_usRConPort))
+		if (!m_RCon.StartServer(m_usRConPort))
 		{
 			_glogerrorprintf(_gstr("Failed to start the RCon server!"));
 			return false;
