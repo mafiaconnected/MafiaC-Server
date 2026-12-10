@@ -21,8 +21,8 @@ include(j-galactic)
 include(j-spidermonkey)
 include(j-warnings)
 
-include_directories("${DEPENDENCIES_PATH}/include/mongoose6")
-include_directories("${DEPENDENCIES_PATH}/include/lua5.3")
+include_directories("${DEPENDENCIES_PATH}/include/mongoose7")
+include_directories("${DEPENDENCIES_PATH}/include/lua5.4")
 
 if(WIN32)
 	add_definitions(-DUNICODE)

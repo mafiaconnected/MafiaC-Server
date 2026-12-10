@@ -43,7 +43,7 @@ void CRConServer::ProcessPacket(mg_connection* nc, unsigned int PacketID, Stream
 	{
 		case 1: // COMMAND
 			{
-				if (nc->user_data == (void*)(size_t)NETGAME_SECURITY_KEY)
+				if (nc->fn_data == (void*)(size_t)NETGAME_SECURITY_KEY)
 				{
 					CRConLogger Logger(this, nc);
 
@@ -82,7 +82,7 @@ void CRConServer::ProcessPacket(mg_connection* nc, unsigned int PacketID, Stream
 
 				if (m_Password.Verify(pszPassword))
 				{
-					nc->user_data = (void*)(size_t)NETGAME_SECURITY_KEY;
+					nc->fn_data = (void*)(size_t)NETGAME_SECURITY_KEY;
 					Auth(nc, 1);
 				}
 				else
@@ -99,7 +99,7 @@ void CRConServer::ProcessPacket(mg_connection* nc, unsigned int PacketID, Stream
 
 void CRConServer::EventHandler(struct mg_connection* nc, int ev, void* ev_data)
 {
-	if (ev == MG_EV_HTTP_REQUEST)
+	if (ev == MG_EV_HTTP_MSG)
 		m_pServer->m_HttpServer.HTTPHandler(nc,ev,ev_data);
 	else
 		WebConnection::EventHandler(nc,ev,ev_data);

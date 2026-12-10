@@ -55,11 +55,11 @@ target_link_libraries(Server
 	squirrel_static
 	RakNet_static
 	enet_static
-	mongoose6_static
+	mongoose7_static
 	tinyxml_static
 	squirrel_static
 	sqstdlib_static
-	lua53_static
+	lua54_static
 	crypto_static
 	ssl_static
 	curl_static
@@ -79,12 +79,12 @@ target_link_libraries(Server
 	squirrel_static
 	RakNet_static
 	enet_static
-	mongoose6_static
+	mongoose7_static
 	libssl.a libcrypto.a zlib_static png_static tinyxml_static dl pthread libcurl.a
 	SDL2
 	squirrel_static
 	sqstdlib_static
-	lua53_static)
+	lua54_static)
 endif()
 
 if(WIN32)

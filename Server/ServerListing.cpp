@@ -69,11 +69,11 @@ void CMasterlistAnnouncer::Pulse(float fDeltaTime)
 
 void CMasterlistAnnouncer::EventHandler(struct mg_connection* nc, int ev, void* ev_data)
 {
-	if (ev == MG_EV_WEBSOCKET_FRAME)
+	if (ev == MG_EV_WS_MSG)
 	{
-		struct websocket_message *wm = (struct websocket_message *) ev_data;
+		mg_ws_message* wm = (mg_ws_message*)ev_data;
 
-		CMemoryStream Stream(wm->data, wm->size, true, false);
+		CMemoryStream Stream(wm->data.buf, wm->data.len, true, false);
 		{
 			CBinaryReader Reader(&Stream);
 
