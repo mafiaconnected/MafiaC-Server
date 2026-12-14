@@ -35,6 +35,10 @@ too: a fix in one server is often needed in the other.
 - **`MafiaCServer.tar` is embedded in the server**: a resource on Windows (`Server/Resource.rc`), a C array the Makefile
   generates elsewhere (`MAFIAC_SERVER` in `.jbuild/generated/MafiaCServerArchive.h`). Before the move to jbuild,
   `Main.cpp` looked for GTAC's names for it, so a Linux build never embedded it and read `MafiaCServer.tar` from disk.
+- **The server carries its CA certificates: `cacert.pem` in `MafiaCServer.tar`** (from `Data/`, 2026-12-14, as
+  GTAC-Server's since 2026-12-12: Mozilla's list from curl.se). Galactic's curl reads `/cacert.pem` through the file
+  system, and without it a script's request to any `https://` URL fails (curl error 60). Update it with each release;
+  `Update Archive.bat` (7-Zip) or `make archive` packs `Data/` into `MafiaCServer.tar`.
 - **Jack's release script builds MafiaC-Server as it builds GTAC-Server**: Linux arm64 and x86_64 (on Debian Bullseye,
   for glibc 2.31), FreeBSD and macOS, with symbols and a build-info file beside each package. The `server.xml` and
   freeroam resource it packs beside the server are kept with that script, not here, so tell Jack when the defaults

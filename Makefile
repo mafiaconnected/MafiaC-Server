@@ -7,6 +7,7 @@
 #
 #      make / make debug / make release     Lib/<platform>/<Debug|Release>/Server[_d]
 #      make JS=0                            without the JavaScript backend (FreeBSD's default: no SpiderMonkey there)
+#      make archive                         MafiaCServer.tar again, from Data/
 #      make clean / make help
 # =============================================================================
 
@@ -69,3 +70,11 @@ $(ARCHIVE_HEADER): MafiaCServer.tar
 	      printf '};\n\n#endif\n'; } > $@.tmp && mv $@.tmp $@
 
 $(OBJROOT)/Server/Main.cpp.o: $(ARCHIVE_HEADER)
+
+# ---- make archive: MafiaCServer.tar again (Update Archive.bat's counterpart) -
+# The Data folder, at the archive's root as 7-Zip packs it.
+ARCHIVE_DATA := $(filter-out %.bak,$(notdir $(wildcard Data/*)))
+
+.PHONY: archive
+archive:
+	tar -cf MafiaCServer.tar -C Data $(ARCHIVE_DATA)
