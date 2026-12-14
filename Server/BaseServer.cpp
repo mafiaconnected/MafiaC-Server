@@ -996,7 +996,8 @@ void CBaseServer::ProcessPacket(Peer_t Peer, unsigned int PacketID, Stream* pStr
 				for (size_t i = 0; i < usCount; i++)
 				{
 					int32_t nId;
-					Reader.ReadInt32(&nId, 1);
+					if (!Reader.ReadInt32(&nId, 1))
+						break; // Fewer ids than the count said
 
 					CNetObject* pElement = m_pManager->FromId(nId);
 					if (pElement != nullptr)
@@ -1005,18 +1006,19 @@ void CBaseServer::ProcessPacket(Peer_t Peer, unsigned int PacketID, Stream* pStr
 
 						pElement->SetCreatedFor(pClient, false);
 
-						if (bSyncer && pElement->m_Flags.m_bAlwaysExistForSyncer)
+						// If the syncer wants to delete a transient element we forced to always exist for it (one its game
+						// spawned), let it delete it. Not any other: a script's element stays, and is streamed back in.
+						if (bSyncer && pElement->m_Flags.m_bTransient && pElement->m_Flags.m_bAlwaysExistForSyncer)
 						{
 							// Peer2peer (population) elements live on for anyone else who still has them: dropping the
 							// syncer also clears the always-exist flag, and the next syncer is picked from the
 							// machines it's still created for. PossiblyDeleteObject below removes it if there are none.
-							if (pElement->m_Flags.m_bTransient && m_pManager->ShouldHandOffDroppedElement(pElement))
+							if (m_pManager->ShouldHandOffDroppedElement(pElement))
 							{
 								pElement->SetSyncer(nullptr, false);
 							}
 							else
 							{
-								// If the syncer wants to delete it and we forced it to always exist for the syncer, let it delete it
 								m_pManager->DestroyObject(pElement);
 								continue;
 							}
