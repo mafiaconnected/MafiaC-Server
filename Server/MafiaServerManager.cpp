@@ -1489,7 +1489,7 @@ static bool FunctionGetElementCount(IScriptState* pState, int argc, void* pUser)
 			}
 		}
 	}
-	pState->ReturnNumber(uiCount);
+	pState->ReturnNumber((uint32_t)uiCount);
 	return true;
 }
 

@@ -13,7 +13,9 @@
 #include <mongoose.h>
 
 extern bool RegisterLuaVM(CScripting* pScripting);
+#ifndef MAFIAC_SERVER_NO_JS
 extern bool RegisterJSVM(CScripting* pScripting);
+#endif
 extern bool RegisterSqVM(CScripting* pScripting);
 
 class CExitCommandHandler : public CCommandHandler
@@ -131,7 +133,9 @@ CBaseServer::CBaseServer(Galactic3D::Context* pContext) :
 #endif
 
 	RegisterLuaVM(m_ResourceMgr.m_pScripting);
+#ifndef MAFIAC_SERVER_NO_JS
 	RegisterJSVM(m_ResourceMgr.m_pScripting);
+#endif
 	RegisterSqVM(m_ResourceMgr.m_pScripting);
 
 	RegisterConfig();
@@ -277,7 +281,7 @@ static bool FunctionGetServerPort(IScriptState* pState, int argc, void* pUser)
 static bool FunctionGetServerMaxClients(IScriptState* pState, int argc, void* pUser)
 {
 	CBaseServer* pServer = (CBaseServer*)pUser;
-	pState->ReturnNumber(pServer->m_MaxClients);
+	pState->ReturnNumber((uint32_t)pServer->m_MaxClients);
 	return true;
 }
 

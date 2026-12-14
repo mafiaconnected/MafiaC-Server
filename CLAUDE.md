@@ -16,20 +16,30 @@ too: a fix in one server is often needed in the other.
 
 ## Building
 
-- **CMake**: `Configure_VS2022.bat` (Win32, v143, static CRT) or `VS2022.bat`/`VS2022_x64.bat` on Windows, building
-  into `CMake.tmp/` (ignored); `Linux_x64.sh` (Galactic, Dependencies and SpiderMonkey under `/opt/jdependencies`) and
-  `Linux_Build_Pi.sh` (a Raspberry Pi 4 on Debian 13, everything from source) on Linux. The `cmake` submodule finds
-  Galactic through `galactic_home` and supplies `target_link_spidermonkey`.
-- **The link list in `Server/CMakeLists.txt` is behind Galactic** (found 2026-12-14, Windows Debug against Galactic's
-  `main` of that day): every source file compiles, but the link fails with 108 unresolved symbols. Galactic now needs
-  `jpeg_static` and `zstd_static` from Dependencies and Windows' `bcrypt`, none of which the list names, and the
-  SpiderMonkey `target_link_spidermonkey` found didn't match the one `JSScripting_static` was built against
-  (unresolved `JS::` functions).
-- **GTAC-Server moved to jbuild** (Galactic's premake/Make build, a `jbuild` submodule), which keeps a program's
-  libraries in step with Galactic's. Jack's release script builds GTAC-Server for Linux arm64 and x86_64 (on Debian
-  Bullseye, for glibc 2.31), FreeBSD and macOS, with symbols and a build-info file beside each package, and will build
-  MafiaC-Server the same way once this repo builds with jbuild; until then it refuses. The `server.xml` and freeroam
-  resource it packs beside the server are kept with that script, not here, so tell Jack when the defaults change.
+- **jbuild** (2026-12-14, moved from CMake as GTAC-Server was on 2026-11-05; the `jbuild` submodule replaced the
+  `cmake` one). `premake5.lua` names the `Server` program: on Windows `JBuild.cmd` generates
+  `.jbuild\MafiaCServer.sln` from it, and `BuildAll.bat` builds Debug and Release, x86 and x64, into
+  `Lib\<arch>\v143_static\<Config>\Server[_d].exe` (Windows XP and later, as Galactic is built). Build the program
+  through the solution, never the `.vcxproj` alone. Off Windows the `Makefile` builds it through
+  `jbuild/make/premake.mk` into `Lib/<platform>/<Config>/Server[_d]` (`make`, `make debug`, `make release`;
+  `Linux_x64.sh` is a release build against the trees under `/opt/jdependencies`; `BuildAll.sh` builds every
+  configuration). Both link an installed Galactic (`galactic_home`), Dependencies (`jdependencies_home`) and the
+  SpiderMonkey SDK (`jspidermonkey_home`), all required: the server always has JavaScript (`make JS=0` leaves it out,
+  defining `MAFIAC_SERVER_NO_JS`, for a platform with no SpiderMonkey). The link lists are jbuild's, so they follow
+  Galactic's libraries; `CMakeLists.txt` is still there (on `jbuild/cmake`) but is not what is built, and its
+  `Server/CMakeLists.txt` link list is behind Galactic.
+- **Sources are globbed** (`Server/**`): after adding or removing a file, generate the solution again, and off
+  Windows delete `.jbuild/make/*.mk`, or the new file is silently left out.
+- **The Makefile doesn't relink when only Galactic's or Dependencies' libraries change**: delete `Server`/`Server_d`
+  first.
+- **`MafiaCServer.tar` is embedded in the server**: a resource on Windows (`Server/Resource.rc`), a C array the Makefile
+  generates elsewhere (`MAFIAC_SERVER` in `.jbuild/generated/MafiaCServerArchive.h`). Before the move to jbuild,
+  `Main.cpp` looked for GTAC's names for it, so a Linux build never embedded it and read `MafiaCServer.tar` from disk.
+- **Jack's release script builds MafiaC-Server as it builds GTAC-Server**: Linux arm64 and x86_64 (on Debian Bullseye,
+  for glibc 2.31), FreeBSD and macOS, with symbols and a build-info file beside each package. The `server.xml` and
+  freeroam resource it packs beside the server are kept with that script, not here, so tell Jack when the defaults
+  change. The Raspberry Pi script (`Linux_Build_Pi.sh`, CMake and SpiderMonkey 60) was deleted with the move: the
+  arm64 Linux build replaces it.
 
 ## Stopping
 
@@ -37,7 +47,7 @@ too: a fix in one server is often needed in the other.
   first and SpiderMonkey's threads stop before libmozjs's static destructors run (without it, every exit crashed in
   libmozjs on Linux). Galactic's `CSignalHandlers` sets a flag on Ctrl+C, SIGTERM and SIGHUP (and Windows' console
   events), which `CBaseServer::IsExiting` reads with the `exit` command's and `serverShutdown`'s `m_bExit` (a
-  `std::atomic<bool>`; it was a `Signalable` nothing waited on). Compiled here, not yet run; seen working in
+  `std::atomic<bool>`; it was a `Signalable` nothing waited on). Built here, not yet run; seen working in
   GTAC-Server on Linux and macOS.
 
 ## Elements

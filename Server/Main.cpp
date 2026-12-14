@@ -63,7 +63,7 @@ static bool LoadTARArchive(CFileSystem* pFileSystem, Stream* pStream, const GCha
 	return false;
 }
 
-#if !defined(_WIN32) && !defined(G_T_A_C_SERVER_ARCHIVE_H)
+#if !defined(_WIN32) && !defined(MAFIAC_SERVER_ARCHIVE_H)
 static bool LoadTARArchive(CFileSystem* pFileSystem, const GChar* pszArchive, const GChar* pszTarget, bool bCaseSensitive, bool bExclusive)
 {
 	auto pStream = Strong<Stream>::New(pFileSystem->Open(pszArchive, false));
@@ -123,9 +123,9 @@ int main(int argc, char* argv[])
 				LoadTARArchive(Context.GetFileSystem(), pStream, _gstr("/"), true, false);
 			}
 		}
-#elif defined(G_T_A_C_SERVER_ARCHIVE_H)
+#elif defined(MAFIAC_SERVER_ARCHIVE_H)
 		{
-			auto pStream = Strong<Stream>::New(new CMemoryStream((void*)G_T_A_C_SERVER, ARRAY_COUNT(G_T_A_C_SERVER), true, false));
+			auto pStream = Strong<Stream>::New(new CMemoryStream((void*)MAFIAC_SERVER, ARRAY_COUNT(MAFIAC_SERVER), true, false));
 			if (pStream != nullptr)
 			{
 				LoadTARArchive(Context.GetFileSystem(), pStream, _gstr("/"), true, false);

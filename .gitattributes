@@ -1,0 +1,14 @@
+# Windows-only scripts require CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# The root Makefile is Unix-only: a CR in a recipe breaks make.
+/Makefile text eol=lf
+
+# The Unix build scripts too: a CR breaks sh.
+*.sh text eol=lf
+
+# Binary assets
+*.tar binary
+*.ico binary
+*.exe binary
