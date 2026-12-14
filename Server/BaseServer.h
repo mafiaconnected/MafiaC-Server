@@ -12,6 +12,7 @@
 #include "RConServer.h"
 #include "ServerListing.h"
 #include "ServerConfiguration.h"
+#include <atomic>
 
 #define MAX_CHAT_MESSAGE_LENGTH 4096
 #define MAX_COMMAND_LENGTH MAX_CHAT_MESSAGE_LENGTH
@@ -38,7 +39,6 @@ public:
 	CLockable m_Lock;
 	size_t m_MaxClients;
 	Galactic3D::Context* m_pContext;
-	Galactic3D::Signalable m_ExitSignal;
 	uint32_t m_uiNetVersion;
 #ifdef _DEBUG
 	uint32_t m_uiFakeNetVersion;
@@ -53,7 +53,7 @@ public:
 	EventHandlers::CEventType* m_pOnPlayerCommandEventType;
 	EventHandlers::CEventType* m_pOnProcessEventType;
 	EventHandlers::CEventType* m_pOnServerStartEventType;
-	bool m_bExit;
+	std::atomic<bool> m_bExit;
 	bool m_bServerBrowser;
 	bool m_bRCon;
 	bool m_bHttpServer;
@@ -143,6 +143,7 @@ public:
 	bool StartInitialResources();
 	bool StartServer();
 	void ShutDown();
+	bool IsExiting();
 	void StartInputThread();
 	bool StartMasterlist();
 	bool OnFrame();

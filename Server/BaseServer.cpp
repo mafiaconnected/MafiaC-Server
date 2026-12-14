@@ -3,6 +3,7 @@
 #include "BaseServer.h"
 #include "UnleashedGameProtocolHandler.h"
 #include <Multiplayer/NetworkHandlers.h>
+#include <Engine/SignalHandlers.h>
 #include <time.h>
 #ifndef WIN32
 #include <sys/stat.h>
@@ -27,7 +28,6 @@ public:
 	virtual void Execute(const GChar* pszCommandName, const GChar* pszArguments, CBaseObject* pClient) override
 	{
 		m_pServer->m_bExit = true;
-		m_pServer->m_ExitSignal.Signal();
 	}
 };
 
@@ -349,7 +349,6 @@ static bool FunctionServerShutdown(IScriptState* pState, int argc, void* pUser)
 	CBaseServer* pServer = (CBaseServer*)pUser;
 	_glogprintf(_gstr("Script requested server shutdown!"));
 	pServer->m_bExit = true;
-	pServer->m_ExitSignal.Signal();
 	return true;
 }
 
@@ -1723,7 +1722,7 @@ bool CBaseServer::OnFrame()
 	m_HTTPMgr.Process();
 	if (m_bRCon)
 		m_RCon.UpdateNetwork();
-	if (m_bExit || m_ExitSignal.IsSignalled())
+	if (IsExiting())
 		return false;
 	UpdateNetwork();
 	if (m_bServerBrowser)
@@ -1763,9 +1762,15 @@ void CBaseServer::MainLoop()
 	}
 }
 
+// The exit command or serverShutdown, or a signal or console event asking the server to stop.
+bool CBaseServer::IsExiting()
+{
+	return m_bExit || CSignalHandlers::IsQuitRequested();
+}
+
 void CBaseServer::InputThread()
 {
-	while (!m_ExitSignal.IsSignalled())
+	while (!IsExiting())
 	{
 #ifdef _WIN32
 		wchar_t szBuffer[4096];

@@ -19,8 +19,6 @@
 #include <MafiaCServerArchive.h>
 #endif
 
-static CBaseServer* g_pServer = NULL;
-
 #ifdef _WIN32
 EXTERN_C IMAGE_DOS_HEADER __ImageBase;
 #define HINST_THISCOMPONENT ((HINSTANCE)&__ImageBase)
@@ -109,6 +107,7 @@ int main(int argc, char* argv[])
 	atexit(curl_global_cleanup);
 	atexit(enet_deinitialize);
 	atexit(ossl_cleanup);
+	atexit(DoExit); // Runs first: stops SpiderMonkey before libmozjs's static destructors
 
 	try
 	{
@@ -137,11 +136,8 @@ int main(int argc, char* argv[])
 #endif
 
 		CMafiaServer Server(&Context);
-		g_pServer = &Server;
 
-		CSignalHandlers::Install([]() {
-			g_pServer->m_ExitSignal.Signal();
-		});
+		CSignalHandlers::Install();
 
 		bool bDumpDoc = false;
 		bool bExpectConfig = false;
