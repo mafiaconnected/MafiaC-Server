@@ -1437,7 +1437,7 @@ static bool FunctionGetServerBindIP(IScriptState* pState, int argc, void* pUser)
 static bool FunctionGetServerUpTime(IScriptState* pState, int argc, void* pUser)
 {
 	CMafiaServerManager* pServerManager = (CMafiaServerManager*)pUser;
-	pState->ReturnNumber(time(nullptr) - pServerManager->m_pServer->m_tServerStartTime);
+	pState->ReturnNumber((int64_t)(time(nullptr) - pServerManager->m_pServer->m_tServerStartTime));
 	return true;
 }
 

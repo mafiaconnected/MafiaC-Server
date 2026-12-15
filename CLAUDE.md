@@ -39,6 +39,11 @@ too: a fix in one server is often needed in the other.
   GTAC-Server's since 2026-12-12: Mozilla's list from curl.se). Galactic's curl reads `/cacert.pem` through the file
   system, and without it a script's request to any `https://` URL fails (curl error 60). Update it with each release;
   `Update Archive.bat` (7-Zip) or `make archive` packs `Data/` into `MafiaCServer.tar`.
+- **Seen working** (2026-12-14/15): all four Windows configurations; Jack's release script built Linux arm64 and
+  x86_64, FreeBSD and macOS packages, and each but FreeBSD (built, not run) was run from its package with the default
+  freeroam resource - listening, an HTTPS `httpGet` answered 200 (the embedded certificates), and stopped with code 0.
+  macOS needed one cast: `time_t` is `long` there, which matches none of `ReturnNumber`'s fixed-width overloads
+  exactly, so the call is ambiguous - cast such a value to the type meant (`int64_t` for a time).
 - **Jack's release script builds MafiaC-Server as it builds GTAC-Server**: Linux arm64 and x86_64 (on Debian Bullseye,
   for glibc 2.31), FreeBSD and macOS, with symbols and a build-info file beside each package. The `server.xml` and
   freeroam resource it packs beside the server are kept with that script, not here, so tell Jack when the defaults
@@ -51,8 +56,8 @@ too: a fix in one server is often needed in the other.
   first and SpiderMonkey's threads stop before libmozjs's static destructors run (without it, every exit crashed in
   libmozjs on Linux). Galactic's `CSignalHandlers` sets a flag on Ctrl+C, SIGTERM and SIGHUP (and Windows' console
   events), which `CBaseServer::IsExiting` reads with the `exit` command's and `serverShutdown`'s `m_bExit` (a
-  `std::atomic<bool>`; it was a `Signalable` nothing waited on). Built here, not yet run; seen working in
-  GTAC-Server on Linux and macOS.
+  `std::atomic<bool>`; it was a `Signalable` nothing waited on). Seen (2026-12-15) on Windows, Linux arm64
+  and x86_64 and macOS (both halves): `server.shutdown()` and SIGINT each stop it with code 0.
 
 ## Elements
 
