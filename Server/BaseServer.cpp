@@ -1590,7 +1590,8 @@ bool CBaseServer::StartInitialResources()
 		CResource* pResource;
 		if ((pResource = m_ResourceMgr.FindResourceByName(Resource.c_str())) != NULL)
 		{
-			if (pResource->Start())
+			// Already started when a resource before it has it as a dependency
+			if (pResource->IsStarted() || pResource->Start())
 				iSuccess++;
 			else
 			{
