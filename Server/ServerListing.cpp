@@ -75,7 +75,7 @@ void CMasterlistAnnouncer::EventHandler(struct mg_connection* nc, int ev, void* 
 
 		CMemoryStream Stream(wm->data.buf, wm->data.len, true, false);
 		{
-			CBinaryReader Reader(&Stream);
+			CBinarySerializer Reader(&Stream);
 
 			Sint32 packetIdentifier;
 			if (!Reader.Read7BitEncodedInt(&packetIdentifier))
@@ -96,7 +96,7 @@ void CMasterlistAnnouncer::ProcessPacket(mg_connection* nc, unsigned int PacketI
 			break;
 		case 5: // LOG
 			{
-				CBinaryReader Reader(pStream);
+				CBinarySerializer Reader(pStream);
 
 				int32_t LogType;
 				if (!Reader.Read7BitEncodedInt(&LogType))
@@ -136,7 +136,7 @@ void CMasterlistAnnouncer::PlayerAdd(CNetMachine* pNetMachine)
 		return;
 
 	Packet Packet;
-	CBinaryWriter Writer(&Packet);
+	CBinarySerializer Writer(&Packet);
 
 	Writer.Write7BitEncodedInt(MASTERLISTCLIENTPACKET_PLAYERADD);
 
@@ -153,7 +153,7 @@ void CMasterlistAnnouncer::PlayerRemove(CNetMachine* pNetMachine)
 		return;
 
 	Packet Packet;
-	CBinaryWriter Writer(&Packet);
+	CBinarySerializer Writer(&Packet);
 
 	Writer.Write7BitEncodedInt(MASTERLISTCLIENTPACKET_PLAYERREMOVE);
 
@@ -168,7 +168,7 @@ void CMasterlistAnnouncer::SetGameMode(const GChar* pszGameMode, size_t Length)
 		return;
 
 	Packet Packet;
-	CBinaryWriter Writer(&Packet);
+	CBinarySerializer Writer(&Packet);
 
 	Writer.Write7BitEncodedInt(MASTERLISTCLIENTPACKET_SETGAMEMODE); // JOIN
 
@@ -183,7 +183,7 @@ void CMasterlistAnnouncer::SetName(const GChar* pszName, size_t Length)
 		return;
 
 	Packet Packet;
-	CBinaryWriter Writer(&Packet);
+	CBinarySerializer Writer(&Packet);
 
 	Writer.Write7BitEncodedInt(MASTERLISTCLIENTPACKET_SETNAME);
 
@@ -203,7 +203,7 @@ enum eMasterlistJoinFlags
 void CMasterlistAnnouncer::OnPlayerConnect(mg_connection* nc)
 {
 	Packet Packet;
-	CBinaryWriter Writer(&Packet);
+	CBinarySerializer Writer(&Packet);
 
 	Writer.Write7BitEncodedInt(0); // JOIN
 	int32_t Flags = MASTERLISTJOINFLAGS_SERVER | MASTERLISTJOINFLAGS_NETVERSION;

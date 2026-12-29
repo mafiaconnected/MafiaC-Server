@@ -39,7 +39,7 @@ void CServerHuman::SetModel(const GChar* sModel)
 	if (GetId() != INVALID_NETWORK_ID)
 	{
 		Packet Packet(MAFIAPACKET_HUMAN_SETMODEL);
-		CBinaryWriter Writer(&Packet);
+		CBinarySerializer Writer(&Packet);
 		Writer.WriteInt32(GetId());
 		Writer.WriteString(sModel);
 		m_pNetObjectMgr->SendObjectRelatedPacket(&Packet, this);

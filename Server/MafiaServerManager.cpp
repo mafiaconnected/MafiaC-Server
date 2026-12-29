@@ -858,7 +858,7 @@ static bool FunctionPlayerHudMsg(IScriptState* pState, int argc, void* pUser)
 	unsigned int color = 0;
 	if (!pState->CheckNumber(2, color)) return false;
 
-	CBinaryWriter Writer(&Packet);
+	CBinarySerializer Writer(&Packet);
 	Writer.WriteString(msg);
 	Packet.Write<unsigned int>(color);
 
@@ -904,7 +904,7 @@ static bool FunctionPlayerChangeMap(IScriptState* pState, int argc, void* pUser)
 	if (!szMapName) return false;
 
 	Packet Packet(MAFIAPACKET_CHANGEMAP);
-	CBinaryWriter Writer(&Packet);
+	CBinarySerializer Writer(&Packet);
 	Writer.WriteString(szMapName);
 
 	pClient->SendPacket(&Packet, PACKETPRIORITY_DEFAULT);
@@ -945,7 +945,7 @@ static bool FunctionPlayerAnnounce(IScriptState* pState, int argc, void* pUser)
 	float time = 0;
 	if (!pState->CheckNumber(2, time)) return false;
 
-	CBinaryWriter Writer(&Packet);
+	CBinarySerializer Writer(&Packet);
 	Writer.WriteString(msg);
 	Packet.Write<float>(time);
 

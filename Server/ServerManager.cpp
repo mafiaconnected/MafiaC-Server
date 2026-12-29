@@ -33,7 +33,7 @@ static bool FunctionTriggerNetworkEvent(IScriptState* pState, int argc, void* pU
 		Args.Add(pState->GetArgument(i));
 
 	Packet Packet(PACKET_NETWORKEVENT);
-	CBinaryWriter Writer(&Packet);
+	CBinarySerializer Writer(&Packet);
 	Writer.WriteString(pszName, NameLength);
 
 	Args.Write(&Packet);
@@ -62,7 +62,7 @@ static bool FunctionTriggerNetworkEventUnreliable(IScriptState* pState, int argc
 		Args.Add(pState->GetArgument(i));
 
 	Packet Packet(PACKET_NETWORKEVENT);
-	CBinaryWriter Writer(&Packet);
+	CBinarySerializer Writer(&Packet);
 	Writer.WriteString(pszName, NameLength);
 
 	Args.Write(&Packet);

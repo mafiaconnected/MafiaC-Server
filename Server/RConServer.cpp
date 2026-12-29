@@ -47,7 +47,7 @@ void CRConServer::ProcessPacket(mg_connection* nc, unsigned int PacketID, Stream
 				{
 					CRConLogger Logger(this, nc);
 
-					CBinaryReader Reader(pStream);
+					CBinarySerializer Reader(pStream);
 					size_t Length;
 					auto pszCommand = Reader.ReadString(&Length);
 
@@ -75,7 +75,7 @@ void CRConServer::ProcessPacket(mg_connection* nc, unsigned int PacketID, Stream
 
 		case 2: // AUTH
 			{
-				CBinaryReader Reader(pStream);
+				CBinarySerializer Reader(pStream);
 
 				size_t PasswordLength;
 				auto pszPassword = Reader.ReadString(&PasswordLength);
@@ -108,7 +108,7 @@ void CRConServer::EventHandler(struct mg_connection* nc, int ev, void* ev_data)
 void CRConServer::Log(mg_connection * nc, eLogType LogType, const GChar* psz)
 {
 	Packet Packet(1);
-	CBinaryWriter Writer(&Packet);
+	CBinarySerializer Writer(&Packet);
 
 	Packet.Write<uint8_t>((uint8_t)LogType);
 	Writer.WriteString(psz, _gstrlen(psz));

@@ -495,7 +495,7 @@ bool CBaseServer::IsVersionAllowed(uint32_t Major, uint32_t Minor, uint32_t Patc
 
 void CBaseServer::ProcessPacket(Peer_t Peer, unsigned int PacketID, Stream* pStream)
 {
-	CBinaryReader Reader(pStream);
+	CBinarySerializer Reader(pStream);
 
 	auto pClient = m_NetMachines.GetMachineFromPeer(Peer);
 
@@ -691,7 +691,7 @@ void CBaseServer::ProcessPacket(Peer_t Peer, unsigned int PacketID, Stream* pStr
 					{
 						Packet Packet(PACKET_RESPONSE);
 
-						CBinaryWriter Writer(&Packet);
+						CBinarySerializer Writer(&Packet);
 						Writer.WriteInt32(pNetMachine->m_nIndex);
 						Writer.WriteUInt16(m_usHTTPPort);
 						Writer.WriteString(m_HTTPUrl.c_str(), m_HTTPUrl.length());
@@ -1860,7 +1860,7 @@ void CBaseServer::SetGameMode(const GChar* pszGameMode)
 void CBaseServer::SendGameMode(CNetMachine* pClient)
 {
 	Packet Packet(PACKET_SETGAMEMODE);
-	CBinaryWriter Writer(&Packet);
+	CBinarySerializer Writer(&Packet);
 	Writer.WriteString(m_szGameMode);
 	if (pClient == nullptr)
 		SendEveryonePacket(&Packet);
@@ -1879,7 +1879,7 @@ void CBaseServer::SetServerName(const GChar* pszName)
 void CBaseServer::SendServerName(CNetMachine* pClient)
 {
 	Packet Packet(PACKET_SETSERVERNAME);
-	CBinaryWriter Writer(&Packet);
+	CBinarySerializer Writer(&Packet);
 	Writer.WriteString(m_szServerName);
 	if (pClient == nullptr)
 		SendEveryonePacket(&Packet);

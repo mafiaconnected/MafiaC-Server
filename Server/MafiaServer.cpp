@@ -24,7 +24,7 @@ CNetMachine* CMafiaServer::NewMachine(CServerManager* pServerManager)
 
 void CMafiaServer::ProcessPacket(Peer_t Peer, unsigned int PacketID, Galactic3D::Stream* pStream)
 {
-	CBinaryReader Reader(pStream);
+	CBinarySerializer Reader(pStream);
 
 	CMafiaClient* pClient = static_cast<CMafiaClient*>(m_NetMachines.GetMachineFromPeer(Peer));
 	auto pMafiaManager = static_cast<CMafiaServerManager*>(m_pManager);
@@ -704,7 +704,7 @@ void CMafiaServer::ProcessPacket(Peer_t Peer, unsigned int PacketID, Galactic3D:
 			if (!bPreventDefault) {
 				Packet Packet(MAFIAPACKET_HUMAN_USINGACTOR);
 				Packet.Write<int32_t>(pPed->GetId());
-				CBinaryWriter Writer(&Packet);
+				CBinarySerializer Writer(&Packet);
 				Writer.WriteString(szName);
 				Packet.Write<uint32_t>(iUnknown1); // Jack: Changed from nUnk1/2/3 to these
 				Packet.Write<uint32_t>(iUnknown2);
@@ -839,7 +839,7 @@ void CMafiaServer::OnPlayerJoined(CNetMachine* pNetMachine)
 void CMafiaServer::SendMapName(CNetMachine* pClient)
 {
 	Packet Packet(MAFIAPACKET_CHANGEMAP);
-	CBinaryWriter Writer(&Packet);
+	CBinarySerializer Writer(&Packet);
 	Writer.WriteString(m_szMap);
 
 	if (pClient == nullptr)

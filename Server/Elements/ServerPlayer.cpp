@@ -42,7 +42,7 @@ bool CServerPlayer::SetPosition(const CVector3D& vecPos)
 
 	//Packet Packet(MAFIAPACKET_PLAYER_SETPOSITION);
 	//{
-	//	CBinaryWriter Writer(&Packet);
+	//	CBinarySerializer Writer(&Packet);
 	//	Writer.WriteInt32(GetId());
 	//	Writer.WriteVector3D(vecPos);
 	//}

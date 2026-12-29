@@ -12,7 +12,7 @@ CPeer2PeerSystem::CPeer2PeerSystem(CMafiaServerManager* pManager) :
 
 void CPeer2PeerSystem::ProcessPacket(Peer_t Peer, unsigned int PacketID, Galactic3D::Stream* pStream)
 {
-	Galactic3D::CBinaryReader Reader(pStream);
+	Galactic3D::CBinarySerializer Reader(pStream);
 
 	if (!m_pManager->m_pMafiaServer->m_bSyncLocalEntities)
 		return;

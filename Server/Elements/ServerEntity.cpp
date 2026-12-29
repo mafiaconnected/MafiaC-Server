@@ -113,7 +113,7 @@ bool CServerEntity::ReadCreatePacket(Stream* pStream)
 	if (!CNetObject::ReadCreatePacket(pStream))
 		return false;
 
-	CBinaryReader Reader(pStream);
+	CBinarySerializer Reader(pStream);
 	AutoFree<const GChar> mdl = Reader.ReadString(nullptr);
 	_gstrcpy_s(m_szModel, ARRAY_COUNT(m_szModel), mdl);
 
@@ -166,7 +166,7 @@ bool CServerEntity::WriteCreatePacket(Stream* pStream)
 	if (!CNetObject::WriteCreatePacket(pStream))
 		return false;
 
-	CBinaryWriter Writer(pStream);
+	CBinarySerializer Writer(pStream);
 	Writer.WriteString(m_szModel);
 
 	tEntityCreatePacket Packet;
