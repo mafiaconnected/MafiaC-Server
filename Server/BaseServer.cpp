@@ -524,7 +524,13 @@ void CBaseServer::ProcessPacket(Peer_t Peer, unsigned int PacketID, Stream* pStr
 					return;
 				}
 				uint32_t uiNetVersion = 0;
-				Reader.ReadUInt32(&uiNetVersion, 1);
+				if (!Reader.ReadUInt32(&uiNetVersion, 1))
+				{
+					_glogwarnprintf(_gstr("CONNECT: %s revoked connection [BAD PACKET]"), szHost);
+					DisconnectPeer(Peer, DISCONNECT_FAILED);
+					return;
+				}
+
 				if (uiNetVersion != m_uiNetVersion)
 				{
 					_glogwarnprintf(_gstr("CONNECT: %s (%d) revoked connection [UNSUPPORTED CLIENT]"), szHost, uiNetVersion);
@@ -536,10 +542,13 @@ void CBaseServer::ProcessPacket(Peer_t Peer, unsigned int PacketID, Stream* pStr
 				uint32_t uiMinorVersion;
 				uint32_t uiPatchVersion;
 				uint32_t uiBuildVersion;
-				Reader.ReadUInt32(&uiMajorVersion, 1);
-				Reader.ReadUInt32(&uiMinorVersion, 1);
-				Reader.ReadUInt32(&uiPatchVersion, 1);
-				Reader.ReadUInt32(&uiBuildVersion, 1);
+				if (!Reader.ReadUInt32(&uiMajorVersion, 1) || !Reader.ReadUInt32(&uiMinorVersion, 1) || !Reader.ReadUInt32(&uiPatchVersion, 1)
+					|| !Reader.ReadUInt32(&uiBuildVersion, 1))
+				{
+					_glogwarnprintf(_gstr("CONNECT: %s revoked connection [BAD PACKET]"), szHost);
+					DisconnectPeer(Peer, DISCONNECT_FAILED);
+					return;
+				}
 
 				if (!IsVersionAllowed(uiMajorVersion, uiMinorVersion, uiPatchVersion, uiBuildVersion))
 				{
@@ -574,7 +583,13 @@ void CBaseServer::ProcessPacket(Peer_t Peer, unsigned int PacketID, Stream* pStr
 				//	return;
 				//}
 				uint16_t usNicknameLength = 0;
-				Reader.ReadUInt16(&usNicknameLength, 1);
+				if (!Reader.ReadUInt16(&usNicknameLength, 1))
+				{
+					_glogwarnprintf(_gstr("CONNECT: %s revoked connection [BAD PACKET]"), szHost);
+					DisconnectPeer(Peer, DISCONNECT_FAILED);
+					return;
+				}
+
 				GChar szName[NETGAME_MAX_NAME_BUFFER] = { 0 };
 				if (usNicknameLength <= 0 || usNicknameLength >= NETGAME_MAX_NAME_BUFFER || usNicknameLength >= NETGAME_MAX_NAME)
 				{
@@ -584,7 +599,13 @@ void CBaseServer::ProcessPacket(Peer_t Peer, unsigned int PacketID, Stream* pStr
 				}
 				{
 					char szName2[NETGAME_MAX_NAME_BUFFER] = { 0 };
-					pStream->Read(szName2, usNicknameLength);
+					if (pStream->Read(szName2, usNicknameLength) != usNicknameLength)
+					{
+						_glogwarnprintf(_gstr("CONNECT: %s revoked connection [BAD PACKET]"), szHost);
+						DisconnectPeer(Peer, DISCONNECT_FAILED);
+						return;
+					}
+
 					szName2[usNicknameLength] = '\0';
 					CString Name(false, szName2, usNicknameLength);
 					_gstrlcpy(szName, Name, ARRAY_COUNT(szName));
@@ -600,7 +621,13 @@ void CBaseServer::ProcessPacket(Peer_t Peer, unsigned int PacketID, Stream* pStr
 				//	_gsnprintf(szName, ARRAY_COUNT(szName), _gstr("%s"), szHost);
 				//}
 				uint8_t ucGame;
-				Reader.ReadUInt8(&ucGame, 1);
+				if (!Reader.ReadUInt8(&ucGame, 1))
+				{
+					_glogwarnprintf(_gstr("CONNECT: %s revoked connection [BAD PACKET]"), szName);
+					DisconnectPeer(Peer, DISCONNECT_FAILED);
+					return;
+				}
+
 				if (std::find(m_AllowedGameIds.begin(), m_AllowedGameIds.end(), ucGame) == m_AllowedGameIds.end())
 				{
 					_glogwarnprintf(_gstr("CONNECT: %s revoked connection [WRONG GAME]"), szName);
@@ -767,17 +794,18 @@ void CBaseServer::ProcessPacket(Peer_t Peer, unsigned int PacketID, Stream* pStr
 			break;
 		case PACKET_PLAYERSYNC:
 			{
-				uint16_t usCount = 0;
-				Reader.ReadUInt16(&usCount, 1);
+				uint16_t usCount;
+				if (!Reader.ReadUInt16(&usCount, 1))
+					return;
 
 				for (size_t i = 0; i < usCount; i++)
 				{
 					uint16_t usSize;
-					Reader.ReadUInt16(&usSize, 1);
 					int32_t Type;
-					Reader.ReadInt32(&Type, 1);
 					int32_t nId;
-					Reader.ReadInt32(&nId, 1);
+					if (!Reader.ReadUInt16(&usSize, 1) || !Reader.ReadInt32(&Type, 1) || !Reader.ReadInt32(&nId, 1))
+						return;
+
 					if(usSize >= (sizeof(Type) + sizeof(nId)))
 					{
 						usSize -= sizeof(Type) + sizeof(nId);
@@ -797,7 +825,8 @@ void CBaseServer::ProcessPacket(Peer_t Peer, unsigned int PacketID, Stream* pStr
 						pServerElement->SetDirty(true);
 
 						auto Pos = (size_t)pStream->Tell();
-						pServerElement->ReadSyncPacket(pStream);
+						if (!pServerElement->ReadSyncPacket(pStream))
+							return;
 						size_t Read = ((size_t)pStream->Tell() - Pos);
 						_gassert(Read == usSize); // ReadSyncPacket didn't read all the data
 						pStream->Seek((int64_t)Pos + (int64_t)usSize, SEEK_SET);
@@ -836,7 +865,8 @@ void CBaseServer::ProcessPacket(Peer_t Peer, unsigned int PacketID, Stream* pStr
 		case PACKET_CHAT:
 			{
 				unsigned int MessageLength;
-				Reader.ReadUInt32(&MessageLength, 1);
+				if (!Reader.ReadUInt32(&MessageLength, 1))
+					return;
 
 				if (MessageLength == 0 || MessageLength > MAX_CHAT_MESSAGE_LENGTH)
 				{
@@ -850,7 +880,13 @@ void CBaseServer::ProcessPacket(Peer_t Peer, unsigned int PacketID, Stream* pStr
 					// TODO: Flush this packet.
 					return;
 				}
-				pStream->Read(pszMessage, MessageLength);
+				// A message shorter than it said would send the rest of the buffer, whatever memory held, to everyone.
+				if (pStream->Read(pszMessage, MessageLength) != MessageLength)
+				{
+					delete[] pszMessage;
+					return;
+				}
+
 				pszMessage[MessageLength] = '\0';
 
 				if (strlen(pszMessage) == 0)
@@ -868,7 +904,8 @@ void CBaseServer::ProcessPacket(Peer_t Peer, unsigned int PacketID, Stream* pStr
 		case PACKET_COMMAND:
 			{
 				unsigned int CommandLength;
-				Reader.ReadUInt32(&CommandLength, 1);
+				if (!Reader.ReadUInt32(&CommandLength, 1))
+					return;
 
 				if (CommandLength == 0 || CommandLength > MAX_COMMAND_LENGTH)
 				{
@@ -882,11 +919,14 @@ void CBaseServer::ProcessPacket(Peer_t Peer, unsigned int PacketID, Stream* pStr
 					// TODO: Flush this packet.
 					return;
 				}
-				pStream->Read(pszCommand, CommandLength);
-				pszCommand[CommandLength] = '\0';
-
 				unsigned int MessageLength;
-				Reader.ReadUInt32(&MessageLength, 1);
+				if (pStream->Read(pszCommand, CommandLength) != CommandLength || !Reader.ReadUInt32(&MessageLength, 1))
+				{
+					delete[] pszCommand;
+					return;
+				}
+
+				pszCommand[CommandLength] = '\0';
 				if (MessageLength > MAX_COMMAND_MESSAGE_LENGTH)
 				{
 					delete[] pszCommand;
@@ -901,7 +941,13 @@ void CBaseServer::ProcessPacket(Peer_t Peer, unsigned int PacketID, Stream* pStr
 					// TODO: Flush this packet.
 					return;
 				}
-				pStream->Read(pszMessage, MessageLength);
+				if (pStream->Read(pszMessage, MessageLength) != MessageLength)
+				{
+					delete[] pszCommand;
+					delete[] pszMessage;
+					return;
+				}
+
 				pszMessage[MessageLength] = '\0';
 
 				{
@@ -946,8 +992,9 @@ void CBaseServer::ProcessPacket(Peer_t Peer, unsigned int PacketID, Stream* pStr
 			break;
 		case PACKET_KICK:
 			{
-				unsigned int uiReason = DISCONNECT_GRACEFUL;
-				Reader.ReadUInt32(&uiReason, 1);
+				unsigned int uiReason;
+				if (!Reader.ReadUInt32(&uiReason, 1))
+					uiReason = DISCONNECT_GRACEFUL;
 
 				OnPlayerDisconnect(Peer, uiReason);
 
@@ -957,19 +1004,13 @@ void CBaseServer::ProcessPacket(Peer_t Peer, unsigned int PacketID, Stream* pStr
 		case PACKET_KEYEVENT:
 			{
 				uint8_t ucFlags;
-				Reader.ReadUInt8(&ucFlags, 1);
-
 				uint32_t ScanCode;
-				Reader.ReadUInt32(&ScanCode, 1);
-
 				uint32_t KeyCode;
-				Reader.ReadUInt32(&KeyCode, 1);
-
 				uint16_t Mod;
-				Reader.ReadUInt16(&Mod, 1);
-
 				int32_t Repeat;
-				Reader.ReadInt32(&Repeat, 1);
+				if (!Reader.ReadUInt8(&ucFlags, 1) || !Reader.ReadUInt32(&ScanCode, 1) || !Reader.ReadUInt32(&KeyCode, 1) || !Reader.ReadUInt16(&Mod, 1)
+					|| !Reader.ReadInt32(&Repeat, 1))
+					return;
 
 				SDL_Keysym Key = {};
 				Key.scancode = (SDL_Scancode)ScanCode;
@@ -993,8 +1034,9 @@ void CBaseServer::ProcessPacket(Peer_t Peer, unsigned int PacketID, Stream* pStr
 			break;
 		case PACKET_DELETETHING:
 			{
-				uint16_t usCount = 0;
-				Reader.ReadUInt16(&usCount, 1);
+				uint16_t usCount;
+				if (!Reader.ReadUInt16(&usCount, 1))
+					return;
 
 				for (size_t i = 0; i < usCount; i++)
 				{
@@ -1035,8 +1077,9 @@ void CBaseServer::ProcessPacket(Peer_t Peer, unsigned int PacketID, Stream* pStr
 			break;
 		case PACKET_SETSTREAMING:
 			{
-				bool bStreaming = false;
-				Reader.ReadBoolean(bStreaming);
+				bool bStreaming;
+				if (!Reader.ReadBoolean(bStreaming))
+					return;
 
 				pClient->m_bStreaming = bStreaming;
 			}

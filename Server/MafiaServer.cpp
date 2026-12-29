@@ -64,10 +64,12 @@ void CMafiaServer::ProcessPacket(Peer_t Peer, unsigned int PacketID, Galactic3D:
 					return;
 
 				bool state = false;
-				Reader.ReadBoolean(state);
+				if (!Reader.ReadBoolean(state))
+					return;
 
 				CVector3D vecShotPosition;
-				Reader.ReadVector3D(&vecShotPosition, 1);
+				if (!Reader.ReadVector3D(&vecShotPosition, 1))
+					return;
 
 				CNetObject* pPed = m_pManager->FromId(nId);
 				if (pPed != nullptr && pPed->GetSyncer() == pClient)
@@ -100,7 +102,8 @@ void CMafiaServer::ProcessPacket(Peer_t Peer, unsigned int PacketID, Galactic3D:
 				return;
 
 			CVector3D vecShotPosition;
-			Reader.ReadVector3D(&vecShotPosition, 1);
+			if (!Reader.ReadVector3D(&vecShotPosition, 1))
+				return;
 
 			CNetObject* pPed = m_pManager->FromId(nId);
 			if (pPed != nullptr && pPed->GetSyncer() == pClient)
@@ -323,19 +326,24 @@ void CMafiaServer::ProcessPacket(Peer_t Peer, unsigned int PacketID, Galactic3D:
 		case MAFIAPACKET_HUMAN_USEVEHICLE_REQUEST:
 		{
 			int32_t nPedId;
-			Reader.ReadInt32(&nPedId, 1);
+			if (!Reader.ReadInt32(&nPedId, 1))
+				return;
 
 			int32_t nVehicleId;
-			Reader.ReadInt32(&nVehicleId, 1);
+			if (!Reader.ReadInt32(&nVehicleId, 1))
+				return;
 
 			int8_t nDoor;
-			Reader.ReadInt8(&nDoor, 1);
+			if (!Reader.ReadInt8(&nDoor, 1))
+				return;
 
 			uint32_t nAction;
-			Reader.ReadUInt32(&nAction, 1);
+			if (!Reader.ReadUInt32(&nAction, 1))
+				return;
 
 			uint32_t nHopSeatsBool;
-			Reader.ReadUInt32(&nHopSeatsBool, 1);
+			if (!Reader.ReadUInt32(&nHopSeatsBool, 1))
+				return;
 
 			auto pPed = static_cast<CServerHuman*>(m_pManager->FromId(nPedId, ELEMENT_PED));
 			auto pVehicle = static_cast<CServerVehicle*>(m_pManager->FromId(nVehicleId, ELEMENT_VEHICLE));
@@ -414,7 +422,8 @@ void CMafiaServer::ProcessPacket(Peer_t Peer, unsigned int PacketID, Galactic3D:
 		case MAFIAPACKET_HUMAN_FALL:
 		{
 			int32_t nPedId;
-			Reader.ReadInt32(&nPedId, 1);
+			if (!Reader.ReadInt32(&nPedId, 1))
+				return;
 
 			CServerHuman* pPed = (CServerHuman*)m_pManager->FromId(nPedId, ELEMENT_PED);
 			if (pPed == nullptr || pClient != pPed->GetSyncer())
@@ -430,19 +439,24 @@ void CMafiaServer::ProcessPacket(Peer_t Peer, unsigned int PacketID, Galactic3D:
 		case MAFIAPACKET_HUMAN_ENTERINGVEHICLE:
 		{
 			int32_t nPedId;
-			Reader.ReadInt32(&nPedId, 1);
+			if (!Reader.ReadInt32(&nPedId, 1))
+				return;
 
 			int32_t nVehicleId;
-			Reader.ReadInt32(&nVehicleId, 1);
+			if (!Reader.ReadInt32(&nVehicleId, 1))
+				return;
 
 			int8_t nSeat;
-			Reader.ReadInt8(&nSeat, 1);
+			if (!Reader.ReadInt8(&nSeat, 1))
+				return;
 
 			uint32_t nAction;
-			Reader.ReadUInt32(&nAction, 1);
+			if (!Reader.ReadUInt32(&nAction, 1))
+				return;
 
 			uint32_t nHopSeatsBool;
-			Reader.ReadUInt32(&nHopSeatsBool, 1);
+			if (!Reader.ReadUInt32(&nHopSeatsBool, 1))
+				return;
 
 			CServerHuman* pPed = (CServerHuman*)m_pManager->FromId(nPedId);
 			CNetObject* pVehicle = m_pManager->FromId(nVehicleId);
@@ -479,19 +493,24 @@ void CMafiaServer::ProcessPacket(Peer_t Peer, unsigned int PacketID, Galactic3D:
 		case MAFIAPACKET_HUMAN_EXITINGVEHICLE:
 		{
 			int32_t nPedId;
-			Reader.ReadInt32(&nPedId, 1);
+			if (!Reader.ReadInt32(&nPedId, 1))
+				return;
 
 			int32_t nVehicleId;
-			Reader.ReadInt32(&nVehicleId, 1);
+			if (!Reader.ReadInt32(&nVehicleId, 1))
+				return;
 
 			int8_t nSeat;
-			Reader.ReadInt8(&nSeat, 1);
+			if (!Reader.ReadInt8(&nSeat, 1))
+				return;
 
 			uint32_t nAction;
-			Reader.ReadUInt32(&nAction, 1);
+			if (!Reader.ReadUInt32(&nAction, 1))
+				return;
 
 			uint32_t nUnknown;
-			Reader.ReadUInt32(&nUnknown, 1);
+			if (!Reader.ReadUInt32(&nUnknown, 1))
+				return;
 
 			CServerHuman* pPed = (CServerHuman*)m_pManager->FromId(nPedId);
 			CNetObject* pVehicle = m_pManager->FromId(nVehicleId);
@@ -522,13 +541,16 @@ void CMafiaServer::ProcessPacket(Peer_t Peer, unsigned int PacketID, Galactic3D:
 		case MAFIAPACKET_HUMAN_EXITEDVEHICLE:
 		{
 			int32_t nPedId;
-			Reader.ReadInt32(&nPedId, 1);
+			if (!Reader.ReadInt32(&nPedId, 1))
+				return;
 
 			int32_t nVehicleId;
-			Reader.ReadInt32(&nVehicleId, 1);
+			if (!Reader.ReadInt32(&nVehicleId, 1))
+				return;
 
 			int8_t nSeat;
-			Reader.ReadInt8(&nSeat, 1);
+			if (!Reader.ReadInt8(&nSeat, 1))
+				return;
 
 			CServerHuman* pPed = (CServerHuman*)m_pManager->FromId(nPedId);
 			CNetObject* pVehicle = m_pManager->FromId(nVehicleId);
@@ -557,13 +579,16 @@ void CMafiaServer::ProcessPacket(Peer_t Peer, unsigned int PacketID, Galactic3D:
 		case MAFIAPACKET_HUMAN_ENTEREDVEHICLE:
 		{
 			int32_t nPedId;
-			Reader.ReadInt32(&nPedId, 1);
+			if (!Reader.ReadInt32(&nPedId, 1))
+				return;
 
 			int32_t nVehicleId;
-			Reader.ReadInt32(&nVehicleId, 1);
+			if (!Reader.ReadInt32(&nVehicleId, 1))
+				return;
 
 			int8_t nSeat;
-			Reader.ReadInt8(&nSeat, 1);
+			if (!Reader.ReadInt8(&nSeat, 1))
+				return;
 
 			CServerHuman* pPed = (CServerHuman*)m_pManager->FromId(nPedId);
 			CNetObject* pVehicle = m_pManager->FromId(nVehicleId);
@@ -598,13 +623,16 @@ void CMafiaServer::ProcessPacket(Peer_t Peer, unsigned int PacketID, Galactic3D:
 		case MAFIAPACKET_HUMAN_JACKVEHICLE:
 		{
 			int32_t nPedId;
-			Reader.ReadInt32(&nPedId, 1);
+			if (!Reader.ReadInt32(&nPedId, 1))
+				return;
 
 			int32_t nVehicleId;
-			Reader.ReadInt32(&nVehicleId, 1);
+			if (!Reader.ReadInt32(&nVehicleId, 1))
+				return;
 
 			int8_t nSeat;
-			Reader.ReadInt8(&nSeat, 1);
+			if (!Reader.ReadInt8(&nSeat, 1))
+				return;
 
 			CNetObject* pPed = m_pManager->FromId(nPedId);
 			CNetObject* pVehicle = m_pManager->FromId(nVehicleId);
@@ -636,19 +664,23 @@ void CMafiaServer::ProcessPacket(Peer_t Peer, unsigned int PacketID, Galactic3D:
 		case MAFIAPACKET_HUMAN_USINGACTOR:
 		{
 			int32_t nPedId;
-			Reader.ReadInt32(&nPedId, 1);
+			if (!Reader.ReadInt32(&nPedId, 1))
+				return;
 
 			size_t size = 0;
 			GChar* szName = Reader.ReadString(&size);
 			 
 			uint32_t iUnknown1;
-			Reader.ReadUInt32(&iUnknown1, 1);
+			if (!Reader.ReadUInt32(&iUnknown1, 1))
+				return;
 
 			uint32_t iUnknown2;
-			Reader.ReadUInt32(&iUnknown2, 1);
+			if (!Reader.ReadUInt32(&iUnknown2, 1))
+				return;
 
 			uint32_t iUnknown3;
-			Reader.ReadUInt32(&iUnknown3, 1);
+			if (!Reader.ReadUInt32(&iUnknown3, 1))
+				return;
 
 			CNetObject* pPed = m_pManager->FromId(nPedId);
 
@@ -711,7 +743,8 @@ void CMafiaServer::ProcessPacket(Peer_t Peer, unsigned int PacketID, Galactic3D:
 		case MAFIAPACKET_VEHICLE_CREATE:
 		{
 			uint64_t nLocalVehicleId = 0;
-			Reader.ReadUInt64(&nLocalVehicleId, 1);
+			if (!Reader.ReadUInt64(&nLocalVehicleId, 1))
+				return;
 
 			Strong<CServerVehicle> pServerVehicle;
 

@@ -34,7 +34,8 @@ void CPeer2PeerSystem::ProcessPacket(Peer_t Peer, unsigned int PacketID, Galacti
 		case MAFIAPACKET_PEER_CREATECAR:
 			{
 				uint64_t Guid;
-				Reader.ReadUInt64(&Guid, 1);
+				if (!Reader.ReadUInt64(&Guid, 1))
+					return;
 
 				auto pVehicle = Strong<CServerVehicle>::New(m_pManager->Create(ELEMENT_VEHICLE));
 				pVehicle->m_Flags.m_bAlwaysExistForSyncer = true;
@@ -75,7 +76,8 @@ void CPeer2PeerSystem::ProcessPacket(Peer_t Peer, unsigned int PacketID, Galacti
 		case MAFIAPACKET_PEER_CREATECIVILIAN:
 			{
 				uint64_t Guid;
-				Reader.ReadUInt64(&Guid, 1);
+				if (!Reader.ReadUInt64(&Guid, 1))
+					return;
 
 				auto pPed = Strong<CServerHuman>::New(m_pManager->Create(ELEMENT_PED));
 				pPed->m_Flags.m_bAlwaysExistForSyncer = true;
@@ -120,7 +122,8 @@ void CPeer2PeerSystem::ProcessPacket(Peer_t Peer, unsigned int PacketID, Galacti
 		case MAFIAPACKET_PEER_CREATEACTOR:
 			{
 				uint64_t Guid;
-				Reader.ReadUInt64(&Guid, 1);
+				if (!Reader.ReadUInt64(&Guid, 1))
+					return;
 
 				size_t NameLength = 0;
 				AutoFree<GChar> pszName = Reader.ReadString(&NameLength);
